@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Vendas - Shorts</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #e74c3c;
+            --light: #f5f5f5;
+            --dark: #333;
+            --success: #2ecc71;
+            --male-color: #3498db;
+            --female-color: #e84393;
+            --withdraw-male: #2980b9;
+            --withdraw-female: #c0392b;
+            --month-color: #9b59b6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--male-color), var(--female-color));
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .tab:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .tab.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-top: 5px solid;
+        }
+        
+        .card.male {
+            border-color: var(--male-color);
+        }
+        
+        .card.female {
+            border-color: var(--female-color);
+        }
+        
+        .card.withdraw-male {
+            border-color: var(--withdraw-male);
+        }
+        
+        .card.withdraw-female {
+            border-color: var(--withdraw-female);
+        }
+        
+        .card.month {
+            border-color: var(--month-color);
+        }
+        
+        .card h2 {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .card.male h2 {
+            color: var(--male-color);
+        }
+        
+        .card.female h2 {
+            color: var(--female-color);
+        }
+        
+        .card.withdraw-male h2 {
+            color: var(--withdraw-male);
+        }
+        
+        .card.withdraw-female h2 {
+            color: var(--withdraw-female);
+        }
+        
+        .card.month h2 {
+            color: var(--month-color);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn-male {
+            background-color: var(--male-color);
+        }
+        
+        .btn-female {
+            background-color: var(--female-color);
+        }
+        
+        .btn-withdraw-male {
+            background-color: var(--withdraw-male);
+        }
+        
+        .btn-withdraw-female {
+            background-color: var(--withdraw-female);
+        }
+        
+        .btn-month {
+            background-color: var(--month-color);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-danger {
+            background-color: var(--secondary);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .sales-list, .withdraw-history, .month-list {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 5px;
+        }
+        
+        .sale-item, .withdraw-item, .month-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .sale-item:nth-child(even), .withdraw-item:nth-child(even), .month-item:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .sale-item:first-child, .withdraw-item:first-child {
+            background-color: #e8f4fd !important;
+            border-left: 3px solid var(--primary);
+            font-weight: 600;
+        }
+        
+        .totals {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .totals {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .total-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .total-card h3 {
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .total-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .total-male {
+            color: var(--male-color);
+        }
+        
+        .total-female {
+            color: var(--female-color);
+        }
+        
+        .total-general {
+            color: var(--success);
+        }
+        
+        .total-withdraw-male {
+            color: var(--withdraw-male);
+        }
+        
+        .total-withdraw-female {
+            color: var(--withdraw-female);
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .actions {
+                flex-direction: column;
+            }
+        }
+        
+        .empty-message {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-style: italic;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .quick-btn {
+            padding: 8px;
+            background-color: #f1f1f1;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .quick-btn:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .quick-btn.highlight {
+            background-color: var(--primary);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .withdraw-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .withdraw-section {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .month-controls {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .month-summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .month-summary-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .month-summary-card h4 {
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .month-summary-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .balance-positive {
+            color: var(--success);
+        }
+        
+        .balance-negative {
+            color: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Sistema de Vendas - Shorts</h1>
+            <p class="subtitle">Controle separado de vendas e saques masculinos/femininos</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" data-tab="daily">Dia Atual</div>
+            <div class="tab" data-tab="monthly">Controle Mensal</div>
+        </div>
+        
+        <!-- ABA DO DIA ATUAL -->
+        <div id="daily-tab" class="tab-content active">
+            <div class="dashboard">
+                <div class="card male">
+                    <h2>Shorts Masculinos</h2>
+                    <div class="form-group">
+                        <label for="male-value">Valor da Venda (R$)</label>
+                        <input type="number" id="male-value" step="0.01" min="0" placeholder="Ex: 59.90">
+                    </div>
+                    
+                    <div class="quick-actions" id="male-quick-actions">
+                        <!-- Botões de valores rápidos serão gerados dinamicamente -->
+                    </div>
+                    
+                    <button id="add-male-sale" class="btn-male">Registrar Venda Masculina</button>
+                    
+                    <div class="sales-list" id="male-sales-list">
+                        <div class="empty-message">Nenhuma venda masculina registrada hoje</div>
+                    </div>
+                </div>
+                
+                <div class="card female">
+                    <h2>Shorts Femininos</h2>
+                    <div class="form-group">
+                        <label for="female-value">Valor da Venda (R$)</label>
+                        <input type="number" id="female-value" step="0.01" min="0" placeholder="Ex: 69.90">
+                    </div>
+                    
+                    <div class="quick-actions" id="female-quick-actions">
+                        <!-- Botões de valores rápidos serão gerados dinamicamente -->
+                    </div>
+                    
+                    <button id="add-female-sale" class="btn-female">Registrar Venda Feminina</button>
+                    
+                    <div class="sales-list" id="female-sales-list">
+                        <div class="empty-message">Nenhuma venda feminina registrada hoje</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="withdraw-section">
+                <div class="card withdraw-male">
+                    <h2>Saques Masculinos</h2>
+                    <div class="form-group">
+                        <label for="withdraw-male-amount">Valor do Saque (R$)</label>
+                        <input type="number" id="withdraw-male-amount" step="0.01" min="0" placeholder="Ex: 300.00">
+                    </div>
+                    
+                    <button id="add-withdraw-male" class="btn-withdraw-male">Registrar Saque Masculino</button>
+                    
+                    <div class="withdraw-history" id="withdraw-male-list">
+                        <div class="empty-message">Nenhum saque masculino registrado hoje</div>
+                    </div>
+                </div>
+                
+                <div class="card withdraw-female">
+                    <h2>Saques Femininos</h2>
+                    <div class="form-group">
+                        <label for="withdraw-female-amount">Valor do Saque (R$)</label>
+                        <input type="number" id="withdraw-female-amount" step="0.01" min="0" placeholder="Ex: 400.00">
+                    </div>
+                    
+                    <button id="add-withdraw-female" class="btn-withdraw-female">Registrar Saque Feminino</button>
+                    
+                    <div class="withdraw-history" id="withdraw-female-list">
+                        <div class="empty-message">Nenhum saque feminino registrado hoje</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="totals">
+                <div class="total-card">
+                    <h3>Vendas Masculinas</h3>
+                    <div class="total-value total-male" id="male-total">R$ 0,00</div>
+                </div>
+                
+                <div class="total-card">
+                    <h3>Vendas Femininas</h3>
+                    <div class="total-value total-female" id="female-total">R$ 0,00</div>
+                </div>
+                
+                <div class="total-card">
+                    <h3>Total Geral de Vendas</h3>
+                    <div class="total-value total-general" id="total-general">R$ 0,00</div>
+                </div>
+                
+                <div class="total-card">
+                    <h3>Saques Masculinos</h3>
+                    <div class="total-value total-withdraw-male" id="withdraw-male-total">R$ 0,00</div>
+                </div>
+                
+                <div class="total-card">
+                    <h3>Saques Femininos</h3>
+                    <div class="total-value total-withdraw-female" id="withdraw-female-total">R$ 0,00</div>
+                </div>
+                
+                <div class="total-card">
+                    <h3>Saldo Final</h3>
+                    <div class="total-value total-general" id="final-balance">R$ 0,00</div>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <button id="save-month" class="btn-month">Salvar Mês Atual</button>
+                <button id="reset-btn" class="btn-danger">Reiniciar Dia</button>
+            </div>
+        </div>
+        
+        <!-- ABA DO CONTROLE MENSAL -->
+        <div id="monthly-tab" class="tab-content">
+            <div class="card month">
+                <h2>Histórico Mensal</h2>
+                
+                <div class="month-controls">
+                    <div class="form-group">
+                        <label for="month-select">Selecionar Mês</label>
+                        <select id="month-select">
+                            <option value="">Selecione um mês</option>
+                        </select>
+                    </div>
+                    
+                    <button id="delete-month" class="btn-danger" style="margin-top: 25px;">Excluir Mês</button>
+                </div>
+                
+                <div class="month-summary" id="month-summary">
+                    <div class="month-summary-card">
+                        <h4>Vendas Masculinas</h4>
+                        <div class="month-summary-value" id="month-male-total">R$ 0,00</div>
+                    </div>
+                    
+                    <div class="month-summary-card">
+                        <h4>Vendas Femininas</h4>
+                        <div class="month-summary-value" id="month-female-total">R$ 0,00</div>
+                    </div>
+                    
+                    <div class="month-summary-card">
+                        <h4>Saques Masculinos</h4>
+                        <div class="month-summary-value" id="month-withdraw-male-total">R$ 0,00</div>
+                    </div>
+                    
+                    <div class="month-summary-card">
+                        <h4>Saques Femininos</h4>
+                        <div class="month-summary-value" id="month-withdraw-female-total">R$ 0,00</div>
+                    </div>
+                    
+                    <div class="month-summary-card">
+                        <h4>Saldo Masculino</h4>
+                        <div class="month-summary-value" id="month-male-balance">R$ 0,00</div>
+                    </div>
+                    
+                    <div class="month-summary-card">
+                        <h4>Saldo Feminino</h4>
+                        <div class="month-summary-value" id="month-female-balance">R$ 0,00</div>
+                    </div>
+                </div>
+                
+                <div class="month-list" id="month-data">
+                    <div class="empty-message">Selecione um mês para visualizar os dados</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicialização dos dados
+        let salesData = {
+            male: {
+                sales: [],
+                withdrawals: []
+            },
+            female: {
+                sales: [],
+                withdrawals: []
+            }
+        };
+        
+        let monthlyData = {};
+        
+        // Histórico de valores usados para vendas
+        let valueHistory = {
+            male: [],
+            female: []
+        };
+        
+        // Carregar dados salvos no localStorage, se existirem
+        function loadData() {
+            const savedData = localStorage.getItem('salesData');
+            if (savedData) {
+                try {
+                    salesData = JSON.parse(savedData);
+                    // Garantir que a estrutura esteja correta
+                    if (!salesData.male) salesData.male = { sales: [], withdrawals: [] };
+                    if (!salesData.female) salesData.female = { sales: [], withdrawals: [] };
+                    if (!salesData.male.sales) salesData.male.sales = [];
+                    if (!salesData.male.withdrawals) salesData.male.withdrawals = [];
+                    if (!salesData.female.sales) salesData.female.sales = [];
+                    if (!salesData.female.withdrawals) salesData.female.withdrawals = [];
+                    
+                    updateUI();
+                } catch (e) {
+                    console.error('Erro ao carregar dados:', e);
+                    // Resetar dados se houver erro
+                    salesData = {
+                        male: { sales: [], withdrawals: [] },
+                        female: { sales: [], withdrawals: [] }
+                    };
+                }
+            }
+            
+            const savedMonthlyData = localStorage.getItem('monthlyData');
+            if (savedMonthlyData) {
+                try {
+                    monthlyData = JSON.parse(savedMonthlyData);
+                    updateMonthSelect();
+                } catch (e) {
+                    console.error('Erro ao carregar dados mensais:', e);
+                    monthlyData = {};
+                }
+            }
+            
+            const savedValueHistory = localStorage.getItem('valueHistory');
+            if (savedValueHistory) {
+                try {
+                    valueHistory = JSON.parse(savedValueHistory);
+                    updateQuickActions();
+                } catch (e) {
+                    console.error('Erro ao carregar histórico de valores:', e);
+                    valueHistory = { male: [], female: [] };
+                }
+            }
+        }
+        
+        // Salvar dados no localStorage
+        function saveData() {
+            try {
+                localStorage.setItem('salesData', JSON.stringify(salesData));
+                localStorage.setItem('monthlyData', JSON.stringify(monthlyData));
+                localStorage.setItem('valueHistory', JSON.stringify(valueHistory));
+            } catch (e) {
+                console.error('Erro ao salvar dados:', e);
+                alert('Erro ao salvar dados. Verifique o espaço disponível no navegador.');
+            }
+        }
+        
+        // Atualizar a interface com os dados atuais
+        function updateUI() {
+            // Atualizar listas de vendas e saques
+            updateSalesList('male');
+            updateSalesList('female');
+            updateWithdrawList('male');
+            updateWithdrawList('female');
+            
+            // Atualizar totais
+            updateTotals();
+        }
+        
+        // Atualizar lista de vendas (agora com os mais recentes primeiro)
+        function updateSalesList(type) {
+            const listElement = document.getElementById(`${type}-sales-list`);
+            listElement.innerHTML = '';
+            
+            if (!salesData[type].sales || salesData[type].sales.length === 0) {
+                listElement.innerHTML = '<div class="empty-message">Nenhuma venda ' + (type === 'male' ? 'masculina' : 'feminina') + ' registrada hoje</div>';
+                return;
+            }
+            
+            // Reverter a ordem para mostrar os mais recentes primeiro
+            const reversedSales = [...salesData[type].sales].reverse();
+            
+            reversedSales.forEach((sale, index) => {
+                const saleItem = document.createElement('div');
+                saleItem.className = 'sale-item';
+                const originalIndex = salesData[type].sales.length - 1 - index;
+                saleItem.innerHTML = `
+                    <span>Venda ${originalIndex + 1}: R$ ${sale.toFixed(2).replace('.', ',')}</span>
+                    <button onclick="removeSale('${type}', ${originalIndex})" class="btn-danger" style="padding: 5px 10px; font-size: 0.8rem;">Remover</button>
+                `;
+                listElement.appendChild(saleItem);
+            });
+        }
+        
+        // Atualizar lista de saques (agora com os mais recentes primeiro)
+        function updateWithdrawList(type) {
+            const listElement = document.getElementById(`withdraw-${type}-list`);
+            listElement.innerHTML = '';
+            
+            if (!salesData[type].withdrawals || salesData[type].withdrawals.length === 0) {
+                listElement.innerHTML = '<div class="empty-message">Nenhum saque ' + (type === 'male' ? 'masculino' : 'feminino') + ' registrado hoje</div>';
+                return;
+            }
+            
+            // Reverter a ordem para mostrar os mais recentes primeiro
+            const reversedWithdrawals = [...salesData[type].withdrawals].reverse();
+            
+            reversedWithdrawals.forEach((withdrawal, index) => {
+                const withdrawItem = document.createElement('div');
+                withdrawItem.className = 'withdraw-item';
+                const originalIndex = salesData[type].withdrawals.length - 1 - index;
+                withdrawItem.innerHTML = `
+                    <span>Saque ${originalIndex + 1}: R$ ${withdrawal.amount.toFixed(2).replace('.', ',')} - ${withdrawal.date}</span>
+                    <button onclick="removeWithdraw('${type}', ${originalIndex})" class="btn-danger" style="padding: 5px 10px; font-size: 0.8rem;">Remover</button>
+                `;
+                listElement.appendChild(withdrawItem);
+            });
+        }
+        
+        // Atualizar botões de valores rápidos com base no histórico
+        function updateQuickActions() {
+            // Masculino
+            const maleQuickActions = document.getElementById('male-quick-actions');
+            maleQuickActions.innerHTML = '';
+            
+            // Valores padrão iniciais
+            const defaultMaleValues = ['49.90', '59.90', '69.90'];
+            
+            // Combinar valores padrão com histórico
+            const allMaleValues = [...new Set([...valueHistory.male, ...defaultMaleValues])];
+            
+            // Ordenar por frequência (mais usados primeiro)
+            const sortedMaleValues = allMaleValues.sort((a, b) => {
+                const countA = valueHistory.male.filter(v => v === a).length;
+                const countB = valueHistory.male.filter(v => v === b).length;
+                return countB - countA;
+            });
+            
+            // Limitar a 6 valores
+            const displayMaleValues = sortedMaleValues.slice(0, 6);
+            
+            displayMaleValues.forEach(value => {
+                const button = document.createElement('button');
+                button.className = 'quick-btn';
+                button.textContent = `R$ ${value.replace('.', ',')}`;
+                button.setAttribute('data-value', value);
+                button.setAttribute('data-type', 'male');
+                
+                // Destacar valores mais usados
+                const usageCount = valueHistory.male.filter(v => v === value).length;
+                if (usageCount > 0) {
+                    button.classList.add('highlight');
+                }
+                
+                maleQuickActions.appendChild(button);
+            });
+            
+            // Feminino
+            const femaleQuickActions = document.getElementById('female-quick-actions');
+            femaleQuickActions.innerHTML = '';
+            
+            // Valores padrão iniciais
+            const defaultFemaleValues = ['59.90', '69.90', '79.90'];
+            
+            // Combinar valores padrão com histórico
+            const allFemaleValues = [...new Set([...valueHistory.female, ...defaultFemaleValues])];
+            
+            // Ordenar por frequência (mais usados primeiro)
+            const sortedFemaleValues = allFemaleValues.sort((a, b) => {
+                const countA = valueHistory.female.filter(v => v === a).length;
+                const countB = valueHistory.female.filter(v => v === b).length;
+                return countB - countA;
+            });
+            
+            // Limitar a 6 valores
+            const displayFemaleValues = sortedFemaleValues.slice(0, 6);
+            
+            displayFemaleValues.forEach(value => {
+                const button = document.createElement('button');
+                button.className = 'quick-btn';
+                button.textContent = `R$ ${value.replace('.', ',')}`;
+                button.setAttribute('data-value', value);
+                button.setAttribute('data-type', 'female');
+                
+                // Destacar valores mais usados
+                const usageCount = valueHistory.female.filter(v => v === value).length;
+                if (usageCount > 0) {
+                    button.classList.add('highlight');
+                }
+                
+                femaleQuickActions.appendChild(button);
+            });
+        }
+        
+        // Atualizar totais
+        function updateTotals() {
+            const maleSalesTotal = (salesData.male.sales || []).reduce((sum, sale) => sum + sale, 0);
+            const femaleSalesTotal = (salesData.female.sales || []).reduce((sum, sale) => sum + sale, 0);
+            const generalSalesTotal = maleSalesTotal + femaleSalesTotal;
+            
+            const maleWithdrawTotal = (salesData.male.withdrawals || []).reduce((sum, withdrawal) => sum + withdrawal.amount, 0);
+            const femaleWithdrawTotal = (salesData.female.withdrawals || []).reduce((sum, withdrawal) => sum + withdrawal.amount, 0);
+            const generalWithdrawTotal = maleWithdrawTotal + femaleWithdrawTotal;
+            
+            // NOVA LÓGICA: Subtrair saques das vendas
+            const maleBalance = maleSalesTotal - maleWithdrawTotal;
+            const femaleBalance = femaleSalesTotal - femaleWithdrawTotal;
+            const finalBalance = generalSalesTotal - generalWithdrawTotal;
+            
+            document.getElementById('male-total').textContent = `R$ ${maleBalance.toFixed(2).replace('.', ',')}`;
+            document.getElementById('female-total').textContent = `R$ ${femaleBalance.toFixed(2).replace('.', ',')}`;
+            document.getElementById('total-general').textContent = `R$ ${finalBalance.toFixed(2).replace('.', ',')}`;
+            document.getElementById('withdraw-male-total').textContent = `R$ ${maleWithdrawTotal.toFixed(2).replace('.', ',')}`;
+            document.getElementById('withdraw-female-total').textContent = `R$ ${femaleWithdrawTotal.toFixed(2).replace('.', ',')}`;
+            document.getElementById('final-balance').textContent = `R$ ${finalBalance.toFixed(2).replace('.', ',')}`;
+            
+            // Destacar saldo final se for negativo
+            const finalBalanceElement = document.getElementById('final-balance');
+            if (finalBalance < 0) {
+                finalBalanceElement.classList.add('balance-negative');
+                finalBalanceElement.classList.remove('balance-positive');
+            } else {
+                finalBalanceElement.classList.add('balance-positive');
+                finalBalanceElement.classList.remove('balance-negative');
+            }
+        }
+        
+        // Atualizar seletor de meses
+        function updateMonthSelect() {
+            const monthSelect = document.getElementById('month-select');
+            monthSelect.innerHTML = '<option value="">Selecione um mês</option>';
+            
+            const months = Object.keys(monthlyData).sort().reverse();
+            
+            months.forEach(month => {
+                const option = document.createElement('option');
+                option.value = month;
+                option.textContent = month;
+                monthSelect.appendChild(option);
+            });
+        }
+        
+        // Carregar dados do mês selecionado
+        function loadMonthData(monthKey) {
+            const monthData = monthlyData[monthKey];
+            if (!monthData) return;
+            
+            document.getElementById('month-male-total').textContent = `R$ ${monthData.maleSalesTotal.toFixed(2).replace('.', ',')}`;
+            document.getElementById('month-female-total').textContent = `R$ ${monthData.femaleSalesTotal.toFixed(2).replace('.', ',')}`;
+            document.getElementById('month-withdraw-male-total').textContent = `R$ ${monthData.maleWithdrawTotal.toFixed(2).replace('.', ',')}`;
+            document.getElementById('month-withdraw-female-total').textContent = `R$ ${monthData.femaleWithdrawTotal.toFixed(2).replace('.', ',')}`;
+            
+            const maleBalance = monthData.maleSalesTotal - monthData.maleWithdrawTotal;
+            const femaleBalance = monthData.femaleSalesTotal - monthData.femaleWithdrawTotal;
+            
+            document.getElementById('month-male-balance').textContent = `R$ ${maleBalance.toFixed(2).replace('.', ',')}`;
+            document.getElementById('month-female-balance').textContent = `R$ ${femaleBalance.toFixed(2).replace('.', ',')}`;
+            
+            // Aplicar cores aos saldos
+            document.getElementById('month-male-balance').className = 
+                `month-summary-value ${maleBalance >= 0 ? 'balance-positive' : 'balance-negative'}`;
+            document.getElementById('month-female-balance').className = 
+                `month-summary-value ${femaleBalance >= 0 ? 'balance-positive' : 'balance-negative'}`;
+            
+            const monthList = document.getElementById('month-data');
+            monthList.innerHTML = '';
+            
+            // Adicionar resumo do mês
+            const summaryItem = document.createElement('div');
+            summaryItem.className = 'month-item';
+            summaryItem.innerHTML = `
+                <strong>Resumo do Mês:</strong>
+                <span>Vendas: R$ ${(monthData.maleSalesTotal + monthData.femaleSalesTotal).toFixed(2).replace('.', ',')} | Saques: R$ ${(monthData.maleWithdrawTotal + monthData.femaleWithdrawTotal).toFixed(2).replace('.', ',')}</span>
+            `;
+            monthList.appendChild(summaryItem);
+            
+            // Adicionar data de salvamento
+            const dateItem = document.createElement('div');
+            dateItem.className = 'month-item';
+            dateItem.innerHTML = `
+                <strong>Salvo em:</strong>
+                <span>${monthData.savedAt}</span>
+            `;
+            monthList.appendChild(dateItem);
+        }
+        
+        // Salvar dados do mês atual
+        function saveCurrentMonth() {
+            const maleSalesTotal = (salesData.male.sales || []).reduce((sum, sale) => sum + sale, 0);
+            const femaleSalesTotal = (salesData.female.sales || []).reduce((sum, sale) => sum + sale, 0);
+            const maleWithdrawTotal = (salesData.male.withdrawals || []).reduce((sum, withdrawal) => sum + withdrawal.amount, 0);
+            const femaleWithdrawTotal = (salesData.female.withdrawals || []).reduce((sum, withdrawal) => sum + withdrawal.amount, 0);
+            
+            // Obter nome do mês/ano atual
+            const now = new Date();
+            const monthNames = [
+                'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+                'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+            ];
+            const monthKey = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+            
+            // Salvar dados do mês
+            monthlyData[monthKey] = {
+                maleSalesTotal: maleSalesTotal,
+                femaleSalesTotal: femaleSalesTotal,
+                maleWithdrawTotal: maleWithdrawTotal,
+                femaleWithdrawTotal: femaleWithdrawTotal,
+                savedAt: now.toLocaleString('pt-BR')
+            };
+            
+            saveData();
+            updateMonthSelect();
+            alert(`Dados de ${monthKey} salvos com sucesso!`);
+        }
+        
+        // Excluir mês selecionado
+        function deleteSelectedMonth() {
+            const monthSelect = document.getElementById('month-select');
+            const selectedMonth = monthSelect.value;
+            
+            if (!selectedMonth) {
+                alert('Selecione um mês para excluir.');
+                return;
+            }
+            
+            if (confirm(`Tem certeza que deseja excluir os dados de ${selectedMonth}?`)) {
+                delete monthlyData[selectedMonth];
+                saveData();
+                updateMonthSelect();
+                document.getElementById('month-data').innerHTML = '<div class="empty-message">Selecione um mês para visualizar os dados</div>';
+                document.getElementById('month-summary').style.display = 'none';
+                alert(`Dados de ${selectedMonth} excluídos com sucesso!`);
+            }
+        }
+        
+        // Adicionar venda
+        function addSale(type) {
+            const valueInput = document.getElementById(`${type}-value`);
+            const value = parseFloat(valueInput.value);
+            
+            if (isNaN(value) || value <= 0) {
+                alert('Por favor, insira um valor válido para a venda.');
+                return;
+            }
+            
+            // REMOVIDA A VERIFICAÇÃO DE LIMITE - AGORA ACEITA QUALQUER VALOR
+            if (!salesData[type].sales) {
+                salesData[type].sales = [];
+            }
+            
+            salesData[type].sales.push(value);
+            valueInput.value = '';
+            
+            // Adicionar ao histórico de valores
+            valueHistory[type].push(value.toFixed(2));
+            
+            saveData();
+            updateUI();
+            updateQuickActions();
+        }
+        
+        // Adicionar saque
+        function addWithdraw(type) {
+            const amountInput = document.getElementById(`withdraw-${type}-amount`);
+            const amount = parseFloat(amountInput.value);
+            
+            if (isNaN(amount) || amount <= 0) {
+                alert('Por favor, insira um valor válido para o saque.');
+                return;
+            }
+            
+            const salesTotal = (salesData[type].sales || []).reduce((sum, sale) => sum + sale, 0);
+            const withdrawTotal = (salesData[type].withdrawals || []).reduce((sum, withdrawal) => sum + withdrawal.amount, 0);
+            const currentBalance = salesTotal - withdrawTotal;
+            
+            // NOVA LÓGICA: Permitir saques mesmo que excedam o saldo atual
+            // (agora os saques subtraem diretamente das vendas)
+            if (!salesData[type].withdrawals) {
+                salesData[type].withdrawals = [];
+            }
+            
+            salesData[type].withdrawals.push({
+                amount: amount,
+                date: new Date().toLocaleString('pt-BR')
+            });
+            
+            amountInput.value = '';
+            
+            saveData();
+            updateUI();
+            
+            alert(`Saque ${type === 'male' ? 'masculino' : 'feminino'} de R$ ${amount.toFixed(2).replace('.', ',')} registrado com sucesso!`);
+        }
+        
+        // Remover venda
+        function removeSale(type, index) {
+            if (confirm('Tem certeza que deseja remover esta venda?')) {
+                salesData[type].sales.splice(index, 1);
+                saveData();
+                updateUI();
+            }
+        }
+        
+        // Remover saque
+        function removeWithdraw(type, index) {
+            if (confirm('Tem certeza que deseja remover este saque?')) {
+                salesData[type].withdrawals.splice(index, 1);
+                saveData();
+                updateUI();
+            }
+        }
+        
+        // Reiniciar dados do dia
+        function resetDay() {
+            if (confirm('Tem certeza que deseja reiniciar os dados do dia? Esta ação não pode ser desfeita.')) {
+                salesData = {
+                    male: {
+                        sales: [],
+                        withdrawals: []
+                    },
+                    female: {
+                        sales: [],
+                        withdrawals: []
+                    }
+                };
+                
+                saveData();
+                updateUI();
+                alert('Dados do dia reiniciados com sucesso!');
+            }
+        }
+        
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Carregar dados salvos
+            loadData();
+            
+            // Navegação entre abas
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remover classe active de todas as abas
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Adicionar classe active à aba clicada
+                    this.classList.add('active');
+                    const tabId = this.getAttribute('data-tab') + '-tab';
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Adicionar vendas masculinas
+            document.getElementById('add-male-sale').addEventListener('click', function() {
+                addSale('male');
+            });
+            
+            // Adicionar vendas femininas
+            document.getElementById('add-female-sale').addEventListener('click', function() {
+                addSale('female');
+            });
+            
+            // Adicionar saques masculinos
+            document.getElementById('add-withdraw-male').addEventListener('click', function() {
+                addWithdraw('male');
+            });
+            
+            // Adicionar saques femininos
+            document.getElementById('add-withdraw-female').addEventListener('click', function() {
+                addWithdraw('female');
+            });
+            
+            // Salvar mês atual
+            document.getElementById('save-month').addEventListener('click', saveCurrentMonth);
+            
+            // Excluir mês selecionado
+            document.getElementById('delete-month').addEventListener('click', deleteSelectedMonth);
+            
+            // Carregar dados do mês selecionado
+            document.getElementById('month-select').addEventListener('change', function() {
+                if (this.value) {
+                    loadMonthData(this.value);
+                    document.getElementById('month-summary').style.display = 'grid';
+                } else {
+                    document.getElementById('month-data').innerHTML = '<div class="empty-message">Selecione um mês para visualizar os dados</div>';
+                    document.getElementById('month-summary').style.display = 'none';
+                }
+            });
+            
+            // Permitir adicionar vendas com Enter
+            document.getElementById('male-value').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addSale('male');
+            });
+            
+            document.getElementById('female-value').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addSale('female');
+            });
+            
+            document.getElementById('withdraw-male-amount').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addWithdraw('male');
+            });
+            
+            document.getElementById('withdraw-female-amount').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addWithdraw('female');
+            });
+            
+            // Botões de ação rápida (agora delegados para funcionar com elementos dinâmicos)
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('quick-btn')) {
+                    const value = e.target.getAttribute('data-value');
+                    const type = e.target.getAttribute('data-type');
+                    document.getElementById(`${type}-value`).value = value;
+                }
+            });
+            
+            // Reiniciar dia
+            document.getElementById('reset-btn').addEventListener('click', resetDay);
+        });
+    </script>
+</body>
+</html>
